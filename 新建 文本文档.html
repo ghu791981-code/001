@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>给你的专属抱抱 🤍</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    min-height: 100vh;
+    background: linear-gradient(160deg, #fff0f5 0%, #fce4ec 40%, #f8d7e8 100%);
+    font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ========== 加载页 ========== */
+  #loading-screen {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(160deg, #fff0f5, #fce4ec);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 999;
+    transition: opacity 0.8s ease;
+  }
+
+  .loading-heart {
+    font-size: 60px;
+    animation: heartbeat 1s ease-in-out infinite;
+  }
+
+  .loading-text {
+    margin-top: 20px;
+    color: #e91e8c;
+    font-size: 16px;
+    letter-spacing: 2px;
+    animation: fadeInOut 1.5s ease-in-out infinite;
+  }
+
+  @keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+  }
+
+  @keyframes fadeInOut {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+  }
+
+  /* ========== 花瓣飘落 ========== */
+  .petal {
+    position: fixed;
+    top: -20px;
+    font-size: 16px;
+    animation: petalFall linear infinite;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.6;
+  }
+
+  @keyframes petalFall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 0.6; }
+    100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+  }
+
+  /* ========== 主内容 ========== */
+  #main-content {
+    position: relative;
+    z-index: 1;
+    padding: 0 0 40px 0;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+  }
+
+  #main-content.show {
+    opacity: 1;
+  }
+
+  /* ========== 顶部 Header ========== */
+  .header {
+    text-align: center;
+    padding: 50px 24px 30px;
+  }
+
+  .header-emoji {
+    font-size: 70px;
+    display: block;
+    animation: floatUp 3s ease-in-out infinite;
+    filter: drop-shadow(0 8px 16px rgba(233,30,140,0.2));
+  }
+
+  @keyframes floatUp {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+  }
+
+  .header-title {
+    margin-top: 16px;
+    font-size: 26px;
+    font-weight: 700;
+    color: #c2185b;
+    letter-spacing: 1px;
+  }
+
+  .header-sub {
+    margin-top: 10px;
+    font-size: 15px;
+    color: #e91e8c;
+    line-height: 1.8;
+    opacity: 0.85;
+  }
+
+  /* ========== 卡片通用 ========== */
+  .card {
+    margin: 0 20px 20px;
+    background: rgba(255,255,255,0.85);
+    border-radius: 24px;
+    padding: 24px 20px;
+    box-shadow: 0 8px 32px rgba(233,30,140,0.1);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.9);
+  }
+
+  .card-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: #e91e8c;
+    letter-spacing: 2px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* ========== 安慰语模块 ========== */
+  .comfort-box {
+    min-height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 10px 0;
+  }
+
+  .comfort-text {
+    font-size: 18px;
+    line-height: 1.9;
+    color: #5d2e46;
+    font-weight: 500;
+    transition: all 0.4s ease;
+    padding: 0 10px;
+  }
+
+  .comfort-text.fade {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  .change-btn {
+    width: 100%;
+    margin-top: 20px;
+    padding: 14px;
+    background: linear-gradient(135deg, #f48fb1, #e91e8c);
+    border: none;
+    border-radius: 50px;
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(233,30,140,0.35);
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .change-btn:active {
+    transform: scale(0.97);
+    box-shadow: 0 3px 10px rgba(233,30,140,0.3);
+  }
+
+  /* ========== 暖心提醒 ========== */
+  .tips-scroll {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    scroll-snap-type: x mandatory;
+  }
+
+  .tips-scroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tip-card {
+    min-width: 130px;
+    background: linear-gradient(145deg, #fff5f8, #ffeef4);
+    border-radius: 18px;
+    padding: 18px 14px;
+    text-align: center;
+    border: 1px solid #ffd6e7;
+    scroll-snap-align: start;
+    flex-shrink: 0;
+    transition: transform 0.2s;
+  }
+
+  .tip-card:active {
+    transform: scale(0.96);
+  }
+
+  .tip-emoji {
+    font-size: 32px;
+    display: block;
+    margin-bottom: 10px;
+  }
+
+  .tip-text {
+    font-size: 13px;
+    color: #7b3f5e;
+    line-height: 1.6;
+    font-weight: 500;
+  }
+
+  /* ========== 情书模块 ========== */
+  .letter-box {
+    background: linear-gradient(145deg, #fff8fb, #fef3f8);
+    border-radius: 16px;
+    padding: 20px 18px;
+    border-left: 4px solid #f48fb1;
+    position: relative;
+  }
+
+  .letter-box::before {
+    content: '❝';
+    position: absolute;
+    top: -12px;
+    left: 16px;
+    font-size: 36px;
+    color: #f48fb1;
+    line-height: 1;
+  }
+
+  .letter-text {
+    font-size: 15px;
+    line-height: 2;
+    color: #6d3a52;
+    min-height: 80px;
+  }
+
+  .letter-sign {
+    text-align: right;
+    margin-top: 16px;
+    font-size: 14px;
+    color: #e91e8c;
+    font-weight: 600;
+  }
+
+  /* ========== 爱心互动 ========== */
+  .heart-area {
+    text-align: center;
+    padding: 10px 0;
+  }
+
+  .big-heart-btn {
+    font-size: 72px;
+    cursor: pointer;
+    display: inline-block;
+    transition: transform 0.15s ease;
+    filter: drop-shadow(0 4px 12px rgba(233,30,140,0.3));
+    user-select: none;
+    animation: floatUp 2.5s ease-in-out infinite;
+  }
+
+  .big-heart-btn:active {
+    transform: scale(0.88);
+  }
+
+  .heart-tip {
+    margin-top: 12px;
+    font-size: 13px;
+    color: #e91e8c;
+    opacity: 0.7;
+    letter-spacing: 1px;
+  }
+
+  .heart-count {
+    margin-top: 8px;
+    font-size: 16px;
+    color: #c2185b;
+    font-weight: 700;
+  }
+
+  /* ========== 飞出的爱心 ========== */
+  .fly-heart {
+    position: fixed;
+    font-size: 24px;
+    pointer-events: none;
+    z-index: 100;
+    animation: flyHeartAnim 1.2s ease forwards;
+  }
+
+  @keyframes flyHeartAnim {
+    0% { transform: translate(0, 0) scale(1); opacity: 1; }
+    100% { transform: translate(var(--tx), var(--ty)) scale(0.3); opacity: 0; }
+  }
+
+  /* ========== 音乐按钮 ========== */
+  .music-btn {
+    position: fixed;
+    top: 18px;
+    right: 18px;
+    width: 44px;
+    height: 44px;
+    background: rgba(255,255,255,0.9);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    box-shadow: 0 4px 14px rgba(233,30,140,0.2);
+    cursor: pointer;
+    z-index: 99;
+    border: none;
+    transition: all 0.2s;
+  }
+
+  .music-btn.playing {
+    animation: rotateSlow 4s linear infinite;
+  }
+
+  @keyframes rotateSlow {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  /* ========== 底部 ========== */
+  .footer {
+    text-align: center;
+    padding: 20px;
+    font-size: 13px;
+    color: #e91e8c;
+    opacity: 0.6;
+    letter-spacing: 1px;
+  }
+
+  /* ========== 弹出提示 ========== */
+  .toast {
+    position: fixed;
+    bottom: 80px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: rgba(194,24,91,0.9);
+    color: white;
+    padding: 12px 24px;
+    border-radius: 50px;
+    font-size: 14px;
+    opacity: 0;
+    transition: all 0.3s ease;
+    z-index: 200;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ========== 动画入场 ========== */
+  .card {
+    animation: slideUp 0.5s ease both;
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card:nth-child(1) { animation-delay: 0.1s; }
+  .card:nth-child(2) { animation-delay: 0.2s; }
+  .card:nth-child(3) { animation-delay: 0.3s; }
+  .card:nth-child(4) { animation-delay: 0.4s; }
+
+</style>
+</head>
+<body>
+
+<!-- 加载页 -->
+<div id="loading-screen">
+  <div class="loading-heart">🌸</div>
+  <div class="loading-text">正在为小宝宝准备专属抱抱...</div>
+</div>
+
+<!-- 音乐按钮 -->
+<button class="music-btn" id="musicBtn" onclick="toggleMusic()">🎵</button>
+
+<!-- 花瓣容器 -->
+<div id="petals"></div>
+
+<!-- 主内容 -->
+<div id="main-content">
+
+  <!-- 顶部 -->
+  <div class="header">
+    <span class="header-emoji">🧸</span>
+    <div class="header-title">嘿，抱抱你 🤍</div>
+    <div class="header-sub">
+      我知道你现在很难受<br>
+      但我一直在这里陪着你
+    </div>
+  </div>
+
+  <!-- 安慰语模块 -->
+  <div class="card">
+    <div class="card-title">💌 来自哥哥的话</div>
+    <div class="comfort-box">
+      <div class="comfort-text" id="comfortText">
+        正在加载专属安慰...
+      </div>
+    </div>
+    <button class="change-btn" onclick="changeComfort()">
+      🔄 再说一句
+    </button>
+  </div>
+
+  <!-- 暖心提醒 -->
+  <div class="card">
+    <div class="card-title">🌡️ 暖心小提醒</div>
+    <div class="tips-scroll">
+      <div class="tip-card">
+        <span class="tip-emoji">☕</span>
+        <div class="tip-text">记得多喝热水哦</div>
+      </div>
+      <div class="tip-card">
+        <span class="tip-emoji">🛏️</span>
+        <div class="tip-text">好好躺着不要乱动</div>
+      </div>
+      <div class="tip-card">
+        <span class="tip-emoji">🔥</span>
+        <div class="tip-text">热敷一下肚子会舒服一点</div>
+      </div>
+      <div class="tip-card">
+        <span class="tip-emoji">🚫🧊</span>
+        <div class="tip-text">冷饮冷食都不要碰</div>
+      </div>
+      <div class="tip-card">
+        <span class="tip-emoji">🧣</span>
+        <div class="tip-text">肚子和脚都要保暖</div>
+      </div>
+      <div class="tip-card">
+        <span class="tip-emoji">😴</span>
+        <div class="tip-text">多休息，睡一觉就好了</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 情书模块 -->
+  <div class="card">
+    <div class="card-title">📝 写给小宝宝的话</div>
+    <div class="letter-box">
+      <div class="letter-text" id="letterText"></div>
+      <div class="letter-sign">—— 你的专属大笨蛋 💕</div>
+    </div>
+  </div>
+
+  <!-- 爱心互动 -->
+  <div class="card">
+    <div class="card-title">✨ 点击收取爱心</div>
+    <div class="heart-area">
+      <div class="big-heart-btn" id="bigHeart" onclick="clickHeart(event)">❤️</div>
+      <div class="heart-tip">每一下都是我给你的心跳</div>
+      <div class="heart-count" id="heartCount">已收到 0 个爱心</div>
+    </div>
+  </div>
+
+  <div class="footer">🌸 专属于你的小窝 🌸</div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- 音乐（雨声/轻音乐模拟，用 AudioContext） -->
+<audio id="bgMusic" loop>
+  <!-- 可替换成真实音乐链接 -->
+  <source src="https://www.soundjay.com/nature/sounds/rain-01.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+  // ========== 安慰语句库 ==========
+  const comfortList = [
+    "肚子疼的时候，我多希望能替你疼一会儿 😢",
+    "你是这世界上最坚强又最可爱的女孩 🥺",
+    "这几天你最大，说什么都是对的，我听你的 👂",
+    "等你好了，我带你去吃你最想吃的东西 🍜",
+    "不用撑着，疼了就说，委屈了就哭，我接着 🤗",
+    "你知道吗，就算你现在皱着眉头，还是好看 💕",
+    "肚子疼的事交给热水袋，其他的事交给我 🔥",
+    "我在想你，就像你肚子在疼你一样，一直一直 😌",
+    "快点好起来好不好，我还没抱够你呢 🧸",
+    "你受的苦，我都记着，之后一点一点补偿你 ✨",
+    "这几天好好宠着自己，你值得被温柔以待 🌸",
+    "不管多晚，你睡不着可以找我说话 🌙",
+    "别逞强，疼了就说，我在呢 🤍",
+    "你已经很不容易了，今天可以什么都不做 🛋️",
+    "等你好了，我陪你出去吹吹风，散散心 🌬️",
+    "喝热水不是敷衍你，是我现在唯一能帮你做的事 ☕",
+    "记住，我喜欢的是你，连难受的你也一起 💗",
+    "你肚子疼的时候我心里也跟着疼，真的 💔→💕",
+  ];
+
+  // ========== 情书内容（可自定义） ==========
+  const letterContent = `宝贝，
+
+  我知道每次到这几天你都会很难受，看着你皱眉头忍着疼，我心里比你还难受。
+
+  我没办法替你分担那种疼，但我想让你知道，不管什么时候，我都在你旁边。
+
+  这几天不用管其他的，好好休息，好好照顾自己，吃点暖和的，盖好被子。
+
+  你平时已经那么努力了，这几天就让自己当一下小公主吧，什么都不用想。
+
+  我会一直在的，等你好起来。💕`;
+
+  // ========== 状态 ==========
+  let heartCount = 0;
+  let currentIndex = -1;
+  let isPlaying = false;
+
+  // ========== 初始化 ==========
+  window.onload = function () {
+    // 加载动画 1.8s 后消失
+    setTimeout(() => {
+      const loading = document.getElementById('loading-screen');
+      loading.style.opacity = '0';
+      setTimeout(() => {
+        loading.style.display = 'none';
+        document.getElementById('main-content').classList.add('show');
+      }, 800);
+    }, 1800);
+
+    // 初始化安慰语
+    changeComfort();
+
+    // 打字机情书
+    typeWriter('letterText', letterContent, 40);
+
+    // 花瓣
+    createPetals();
+  };
+
+  // ========== 随机安慰语（不重复） ==========
+  function changeComfort() {
+    const text = document.getElementById('comfortText');
+    text.classList.add('fade');
+
+    setTimeout(() => {
+      let newIndex;
+      do {
+        newIndex = Math.floor(Math.random() * comfortList.length);
+      } while (newIndex === currentIndex && comfortList.length > 1);
+      currentIndex = newIndex;
+
+      text.textContent = comfortList[currentIndex];
+      text.classList.remove('fade');
+    }, 400);
+  }
+
+  // ========== 打字机效果 ==========
+  function typeWriter(id, str, speed) {
+    const el = document.getElementById(id);
+    el.textContent = '';
+    // 处理换行
+    const lines = str.split('\n');
+    let lineIdx = 0;
+    let charIdx = 0;
+    let html = '';
+
+    function type() {
+      if (lineIdx >= lines.length) return;
+      if (charIdx < lines[lineIdx].length) {
+        html += lines[lineIdx][charIdx];
+        el.innerHTML = html.replace(/\n/g, '<br>');
+        charIdx++;
+        setTimeout(type, speed);
+      } else {
+        html += '\n';
+        el.innerHTML = html.replace(/\n/g, '<br>');
+        lineIdx++;
+        charIdx = 0;
+        setTimeout(type, speed * 3);
+      }
+    }
+    // 延迟到情书卡片动画完后开始
+    setTimeout(type, 1200);
+  }
+
+  // ========== 点击爱心 ==========
+  function clickHeart(e) {
+    heartCount++;
+    document.getElementById('heartCount').textContent = `已收到 ${heartCount} 个爱心`;
+
+    // 飞出爱心
+    const emojis = ['❤️', '🧡', '💕', '💗', '💓', '💖', '🌸'];
+    const count = 6;
+    for (let i = 0; i < count; i++) {
+      const fly = document.createElement('div');
+      fly.className = 'fly-heart';
+      fly.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+
+      const tx = (Math.random() - 0.5) * 200;
+      const ty = -(Math.random() * 150 + 80);
+      fly.style.setProperty('--tx', tx + 'px');
+      fly.style.setProperty('--ty', ty + 'px');
+      fly.style.left = e.clientX + 'px';
+      fly.style.top = e.clientY + 'px';
+      fly.style.animationDelay = (Math.random() * 0.3) + 's';
+
+      document.body.appendChild(fly);
+      setTimeout(() => fly.remove(), 1500);
+    }
+
+    // 特殊触发
+    if (heartCount === 10) showToast('💕 哇，10个爱心！我也喜欢你！');
+    if (heartCount === 50) showToast('🎉 50个！你真的太可爱啦！');
+    if (heartCount === 100) showToast('💗 100个爱心！你是我的宝！');
+  }
+
+  // ========== Toast 提示 ==========
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2500);
+  }
+
+  // ========== 花瓣飘落 ==========
+  function createPetals() {
+    const container = document.getElementById('petals');
+    const petalEmojis = ['🌸', '🌺', '✿', '❀', '🌹'];
+    for (let i = 0; i < 12; i++) {
+      const p = document.createElement('div');
+      p.className = 'petal';
+      p.textContent = petalEmojis[Math.floor(Math.random() * petalEmojis.length)];
+      p.style.left = Math.random() * 100 + 'vw';
+      p.style.fontSize = (Math.random() * 10 + 10) + 'px';
+      p.style.animationDuration = (Math.random() * 8 + 8) + 's';
+      p.style.animationDelay = (Math.random() * 10) + 's';
+      p.style.opacity = Math.random() * 0.4 + 0.2;
+      container.appendChild(p);
+    }
+  }
+
+  // ========== 音乐控制 ==========
+  function toggleMusic() {
+    const btn = document.getElementById('musicBtn');
+    const audio = document.getElementById('bgMusic');
+
+    if (isPlaying) {
+      audio.pause();
+      btn.textContent = '🎵';
+      btn.classList.remove('playing');
+      isPlaying = false;
+    } else {
+      audio.play().catch(() => {
+        // 浏览器限制自动播放，提示用户
+        showToast('🎵 点击页面后可开启音乐');
+      });
+      btn.textContent = '🎶';
+      btn.classList.add('playing');
+      isPlaying = true;
+    }
+  }
+</script>
+</body>
+</html>
